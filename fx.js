@@ -31,16 +31,26 @@ css.textContent = `
 .silk svg{animation:flow 14s linear infinite}.silk svg+svg{animation-duration:22s;animation-direction:reverse}}
 @media(prefers-reduced-motion:reduce){.fold,.item{transition:none}}
 @keyframes shine{to{background-position:300% 0}}@keyframes flow{to{translate:-50% 0}}`;
+css.textContent += `
+body .item,body .tile,body .b:not(#bag){transition:transform .8s cubic-bezier(.22,1,.36,1),translate .8s cubic-bezier(.22,1,.36,1),scale .5s cubic-bezier(.22,1,.36,1),box-shadow .8s}
+body .shot{transition:scale 1.1s cubic-bezier(.22,1,.36,1)}
+body .fold{transition:grid-template-rows .85s cubic-bezier(.45,0,.15,1) .2s,opacity .5s .2s,visibility 0s 1.05s}
+body .item.open .fold{transition:grid-template-rows .85s cubic-bezier(.45,0,.15,1),opacity .7s .15s,visibility 0s}
+@media(hover:hover){body .item:hover .shot{scale:1.04}
+body .item:hover .fold{transition:grid-template-rows .85s cubic-bezier(.45,0,.15,1) .15s,opacity .7s .3s,visibility 0s .15s}}
+@media(prefers-reduced-motion:reduce){body .item,body .tile,body .b,body .shot,body .fold,body .item:hover .fold,body .item.open .fold{transition:none}}`;
 document.head.append(css);
 const wave = c => `<svg viewBox="0 0 2400 80" preserveAspectRatio="none"><path fill="${c}" d="M0 40Q300 0 600 40T1200 40T1800 40T2400 40V55Q2100 95 1800 55T1200 55T600 55T0 55Z"/></svg>`;
 for (const s of $$("#about, #gallery, #contact")) s.insertAdjacentHTML("beforebegin", `<div class="silk" aria-hidden="true">${wave("#d9b85a55")}${wave("#1c7a3244")}</div>`);
 if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   const prog = document.createElement("div"); prog.id = "prog"; document.body.append(prog);
   const photos = $$(".duo img, .tile img, .band img");
-  let y = scrollY, last;
+  let y = scrollY, last, then;
   // Eased values trail the scroll position, so motion glides to a stop.
-  (function tick() {
-    y += (scrollY - y) * .08;
+  (function tick(now = performance.now()) {
+    // Same glide on 60 Hz and 120 Hz screens.
+    y += (scrollY - y) * (1 - Math.exp(-Math.min(now - (then ?? now), 50) / 180));
+    then = now;
     if (Math.abs(y - last) > .2 || last === undefined) {
       last = y;
       prog.style.scale = scrollY / Math.max(1, document.documentElement.scrollHeight - innerHeight) + " 1";
