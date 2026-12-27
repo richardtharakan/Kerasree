@@ -72,21 +72,40 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   });
 }
 
-// Google Pay: order on WhatsApp first, then pay by QR or UPI ID.
+// Checkout: send the order on WhatsApp, then pay in a UPI app.
 {
-  const UPI = "suneesh85@okicici", get = id => document.getElementById(id), send = get("send");
-  send.insertAdjacentHTML("beforebegin", `<div style="text-align:center;margin-bottom:1rem"><p><b>Pay with Google Pay</b><br>Send your order first. Pay after we confirm the total, including delivery.</p>
-<img id="qr" alt="UPI QR code" width="192" height="192" style="max-width:100%;height:auto"><p style="overflow-wrap:anywhere">${UPI}</p><button type="button" class="b o" id="copy">Copy UPI ID</button></div>`);
-  const lib = document.createElement("script");
-  lib.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
-  lib.onload = () => { const q = qrcode(0, "M"); q.addData("upi://pay?pa=" + UPI + "&cu=INR"); q.make(); get("qr").src = q.createDataURL(6, 24); };
-  document.head.append(lib);
+  const UPI = "suneesh85@okicici", get = id => document.getElementById(id), send = get("send"), msg = get("msg");
+  const phoneDevice = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  let sent = "";
+  send.insertAdjacentHTML("beforebegin", `<div style="text-align:center;margin-bottom:1rem">
+<p><b>Step 1:</b> send your order. <b>Step 2:</b> pay after we confirm delivery.</p>
+<div id="desk"><p>Scan with Google Pay or PhonePe</p><img id="qr" alt="UPI QR code" width="192" height="192" style="max-width:100%;height:auto"></div>
+<p style="overflow-wrap:anywhere">${UPI}</p><button type="button" class="b o" id="copy">Copy UPI ID</button></div>`);
+  send.before(msg); // warnings appear beside the buttons
+  msg.style.margin = "0 0 .7rem";
+  if (phoneDevice) {
+    get("desk").remove();
+    send.insertAdjacentHTML("afterend", ` <button type="button" class="b" id="pay" style="margin-top:.6rem">Pay with Google Pay or PhonePe</button>`);
+  } else {
+    const lib = document.createElement("script");
+    lib.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";
+    lib.onload = () => { const q = qrcode(0, "M"); q.addData("upi://pay?pa=" + UPI + "&cu=INR"); q.make(); get("qr").src = q.createDataURL(6, 24); };
+    document.head.append(lib);
+  }
   get("copy").onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(UPI); b.textContent = "Copied"; } catch { b.textContent = "Press and hold the ID to copy"; } };
+  const basket = () => [...document.querySelectorAll("#rows .row")].map(r => r.children[1].textContent + " x " + r.lastElementChild.textContent.replace(/\D/g, "")).join("\n");
+  const total = () => Number((document.querySelector("#rows > p")?.textContent || "").replace(/\D/g, ""));
   send.onclick = () => {
-    const items = [...document.querySelectorAll("#rows .row")].map(r => r.children[1].textContent + " x " + r.lastElementChild.textContent.replace(/\D/g, ""));
+    const items = basket();
     const [name, phone, address] = ["nm", "ph", "ad"].map(i => get(i).value.trim());
-    if (!items.length || !name || !phone || !address) { get("msg").textContent = "Add a product and fill in your name, phone and address."; return; }
-    const total = document.querySelector("#rows > p")?.textContent || "";
-    open("https://wa.me/919746200602?text=" + encodeURIComponent(`Order:\n${items.join("\n")}\n${total}\n\n${name}\n${phone}\n${address}`), "_blank", "noopener");
+    if (!items || !name || !phone || !address) { msg.textContent = "Add a product and fill in your name, phone and address."; return; }
+    sent = items; msg.textContent = "Send the message in WhatsApp, then come back here to pay.";
+    open("https://wa.me/919746200602?text=" + encodeURIComponent(`Order:\n${items}\nTotal: ₹${total()}\n\n${name}\n${phone}\n${address}`), "_blank", "noopener");
   };
+  if (phoneDevice) get("pay").onclick = () => {
+    if (!sent || sent !== basket()) { msg.textContent = "First send your order on WhatsApp (step 1)."; return; }
+    msg.textContent = "If your payment app refuses, copy the UPI ID above and pay inside the app.";
+    location.href = "upi://pay?" + new URLSearchParams({ pa: UPI, pn: "KeraSree Mission", am: total().toFixed(2), cu: "INR" }).toString().replace(/\+/g, "%20").replace("%40", "@");
+  };
+  document.addEventListener("click", e => { if (e.target.matches("#grid [data-a]") && !get("dlg").open) get("dlg").showModal(); });
 }
