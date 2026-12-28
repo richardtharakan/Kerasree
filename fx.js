@@ -95,18 +95,41 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   get("copy").onclick = async e => { const b = e.currentTarget; try { await navigator.clipboard.writeText(UPI); b.textContent = "Copied"; } catch { b.textContent = "Press and hold the ID to copy"; } };
   const basket = () => [...document.querySelectorAll("#rows .row")].map(r => r.children[1].textContent + " x " + r.lastElementChild.textContent.replace(/\D/g, "")).join("\n");
   const total = () => Number((document.querySelector("#rows > p")?.textContent || "").replace(/\D/g, ""));
-  send.onclick = () => {
+  send.insertAdjacentHTML("beforebegin", `<p style="font-size:.85rem;text-align:center;margin-bottom:.7rem">We save your order details to process and track it.</p>`);
+  let order = null, saved = "";
+  send.onclick = async () => {
     const items = basket();
     const [name, phone, address] = ["nm", "ph", "ad"].map(i => get(i).value.trim());
     if (!items || !name || !phone || !address) { msg.textContent = "Add a product and fill in your name, phone and address."; return; }
+    if (phone.replace(/\D/g, "").length < 10) { msg.textContent = "Enter a phone number with at least 10 digits."; return; }
+    // Open the tab now, while the tap still counts, so it is not blocked.
+    const tab = open("", "_blank"); if (tab) tab.opener = null;
+    const key = JSON.stringify([items, name, phone, address]);
+    if (saved !== key) {
+      order = null; send.disabled = true; msg.textContent = "Saving your order…";
+      try {
+        const stop = new AbortController(); setTimeout(() => stop.abort(), 8000);
+        const list = items.split("\n").map(l => { const at = l.lastIndexOf(" x "); return { name: l.slice(0, at), qty: Number(l.slice(at + 3)) }; });
+        const r = await fetch("/api/orders", { method: "POST", signal: stop.signal, body: JSON.stringify({ name, phone, address, items: list }) });
+        if (r.ok) { order = await r.json(); saved = key; }
+      } catch {}
+      send.disabled = false;
+    }
+    // If saving fails, the order still goes through on WhatsApp.
+    const url = "https://wa.me/919746200602?text=" + encodeURIComponent(`Order${order ? " " + order.id : ""}:\n${items}\nTotal: ₹${total()}\n\n${name}\n${phone}\n${address}`);
+    if (tab) tab.location.href = url; else location.href = url;
     sent = items; msg.textContent = "Send the message in WhatsApp, then come back here to pay.";
-    open("https://wa.me/919746200602?text=" + encodeURIComponent(`Order:\n${items}\nTotal: ₹${total()}\n\n${name}\n${phone}\n${address}`), "_blank", "noopener");
+    if (order) {
+      const a = document.createElement("a"); a.href = "/api/track?id=" + order.id; a.target = "_blank"; a.textContent = "Track order " + order.id;
+      msg.append(document.createElement("br"), a);
+    }
   };
   if (phoneDevice) get("pay").onclick = () => {
     if (!sent || sent !== basket()) { msg.textContent = "First send your order on WhatsApp (step 1)."; return; }
     msg.textContent = "If your payment app refuses, copy the UPI ID above and pay inside the app.";
     location.href = "upi://pay?" + new URLSearchParams({ pa: UPI, pn: "KeraSree Mission", am: total().toFixed(2), cu: "INR" }).toString().replace(/\+/g, "%20").replace("%40", "@");
   };
+  document.querySelector("footer nav")?.insertAdjacentHTML("beforeend", ' <a href="/api/track">Track order</a>');
   document.addEventListener("click", e => { if (e.target.matches("#grid [data-a]") && !get("dlg").open) get("dlg").showModal(); });
 }
 
