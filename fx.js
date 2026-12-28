@@ -109,3 +109,73 @@ if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
   };
   document.addEventListener("click", e => { if (e.target.matches("#grid [data-a]") && !get("dlg").open) get("dlg").showModal(); });
 }
+
+
+// Touch reflections and extra animation.
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const all = s => [...document.querySelectorAll(s)];
+  const style = document.createElement("style");
+  style.textContent = `
+.item,.crown,.tile,.b:not(#bag){--x:50%;--y:50%}
+.item,.crown,.b:not(#bag){position:relative}
+.item::after,.crown::after,.tile::after,.b::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .5s;z-index:2;
+background:radial-gradient(circle at var(--x) var(--y),#ffffffa6,#ffe9a04d 22%,transparent 55%),linear-gradient(115deg,transparent 35%,#fff6 50%,transparent 65%) var(--x) 0/250% 100% no-repeat}
+.lit::after{opacity:.85;transition-duration:.12s}
+.sweep::after{animation:sweep 1.4s ease-in-out}
+@keyframes sweep{0%{opacity:0;--x:0%;--y:0%}50%{opacity:.8}100%{opacity:0;--x:100%;--y:100%}}
+@property --x{syntax:"<percentage>";inherits:true;initial-value:50%}
+@property --y{syntax:"<percentage>";inherits:true;initial-value:50%}
+h2::after{animation:grow 1.2s both;animation-timeline:view();animation-range:entry 0% cover 30%;transform-origin:left}
+@keyframes grow{from{scale:0 1}}
+main{overflow-x:clip}
+.duo img,.pic img{animation:breathe 9s ease-in-out infinite alternate}
+@keyframes breathe{to{scale:1.05}}
+.steps li::before{animation:bob 3s ease-in-out infinite;width:max-content}
+.steps li:nth-child(2)::before{animation-delay:.4s}.steps li:nth-child(3)::before{animation-delay:.8s}
+@keyframes bob{50%{translate:0 -.4rem}}
+#bag{animation:glow 2.8s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 0 0 .5rem #e6c66e55,0 4px 18px #0005}}
+dialog[open]{animation:pop .45s cubic-bezier(.22,1.3,.36,1)}
+@keyframes pop{from{opacity:0;scale:.85;translate:0 2rem}}
+.spark{position:fixed;width:8px;height:8px;margin:-4px;border-radius:50%;background:#ffe39a;box-shadow:0 0 10px 3px #e6c66eaa;pointer-events:none;z-index:40}`;
+  document.head.append(style);
+
+  const SHINY = ".item,.crown,.tile,.b:not(#bag)";
+  let lit, lastSpark = 0;
+  const off = () => { if (lit) { lit.classList.remove("lit"); if (lit.dataset.tilt) { lit.style.transform = ""; delete lit.dataset.tilt; } lit = null; } };
+  const shine = (x, y, touch) => {
+    const el = document.elementFromPoint(x, y)?.closest(SHINY);
+    if (el !== lit) off();
+    if (el) {
+      lit = el;
+      const r = el.getBoundingClientRect(), px = (x - r.left) / r.width, py = (y - r.top) / r.height;
+      el.classList.remove("sweep"); el.classList.add("lit");
+      el.style.setProperty("--x", px * 100 + "%"); el.style.setProperty("--y", py * 100 + "%");
+      if (touch && !el.matches(".b")) { el.dataset.tilt = 1; el.style.transform = `perspective(700px) rotateY(${(px - .5) * 12}deg) rotateX(${(.5 - py) * 12}deg)`; }
+    }
+    const now = performance.now();
+    if (now - lastSpark > 45 && !document.querySelector("dialog[open]")) {
+      lastSpark = now;
+      const s = document.createElement("span"); s.className = "spark"; s.style.left = x + "px"; s.style.top = y + "px";
+      document.body.append(s);
+      s.animate([{ opacity: 1 }, { opacity: 0, scale: .2, translate: `${(Math.random() - .5) * 40}px 30px` }], { duration: 800, easing: "ease-out" }).onfinish = () => s.remove();
+    }
+  };
+  const finger = e => shine(e.touches[0].clientX, e.touches[0].clientY, true);
+  addEventListener("touchstart", finger, { passive: true });
+  addEventListener("touchmove", finger, { passive: true });
+  addEventListener("touchend", () => setTimeout(off, 350), { passive: true });
+  addEventListener("touchcancel", off, { passive: true });
+  addEventListener("pointermove", e => { if (e.pointerType === "mouse") shine(e.clientX, e.clientY, false); });
+  document.documentElement.addEventListener("pointerleave", off);
+
+  // Cards and sections glide in, with one sweep of light.
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    io.unobserve(e.target);
+    const el = e.target, delay = [...el.parentNode.children].indexOf(el) % 4 * 140;
+    if (el.matches(".item")) el.animate([{ opacity: 0, translate: "0 4rem", scale: .9 }, { opacity: 1, translate: "0 0", scale: 1 }], { duration: 900, delay, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" });
+    if (el.matches(SHINY)) setTimeout(() => { el.classList.add("sweep"); setTimeout(() => el.classList.remove("sweep"), 1500); }, delay + 500);
+  }), { threshold: .2 });
+  all(".item,.crown,.tile").forEach(el => io.observe(el));
+}
