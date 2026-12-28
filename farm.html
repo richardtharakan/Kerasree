@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Visit the farm | KeraSree Mission</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Malayalam:wght@400;500;700&display=swap">
+<style>
+@view-transition{navigation:auto}
+:root{--leaf:#0f4d2a;--frond:#3f8f3a;--mist:#eef6ea;--white:#fff;--gold:#d9a62b;--ink:#163020}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:"Anek Malayalam",system-ui,sans-serif;color:var(--ink);background:var(--white);line-height:1.7;font-size:1.08rem}
+html[data-lang=en] .ml,html[data-lang=ml] .en{display:none}
+a,button{font:inherit;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+nav{position:fixed;top:0;left:0;right:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:calc(.7rem + env(safe-area-inset-top,0px)) 5vw .7rem;background:rgba(15,77,42,.85);backdrop-filter:blur(10px)}
+nav a,nav button{color:#fff;text-decoration:none}
+nav button{background:none;border:1px solid #fff8;border-radius:99px;padding:.2rem 1rem;cursor:pointer}
+header{position:relative;min-height:92vh;display:flex;align-items:flex-end;padding:0 5vw 9rem;color:#fff;overflow:hidden;background:var(--leaf)}
+header img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;animation:drift 18s ease-in-out infinite alternate}
+@keyframes drift{to{transform:scale(1.12) translateY(-2%)}}
+header div{position:relative;max-width:40rem}
+h1{font-size:clamp(2.4rem,7vw,5rem);line-height:1.15;margin-bottom:1rem}
+h2{font-size:clamp(1.7rem,4vw,2.8rem);line-height:1.25;margin-bottom:1rem;color:var(--leaf)}
+canvas{position:absolute;left:0;bottom:-1px;width:100%;height:9rem}
+section{padding:5rem 5vw;max-width:70rem;margin:auto}
+p{max-width:40rem;margin-bottom:1rem}
+.js .rise{opacity:0;transform:translateY(2.5rem);transition:opacity .9s,transform .9s cubic-bezier(.2,.8,.2,1)}
+.js .rise.in{opacity:1;transform:none}
+ol{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);margin-top:3rem;position:relative}
+ol::before,ol::after{content:"";position:absolute;left:12.5%;right:12.5%;top:9px;height:3px;background:var(--mist)}
+ol::after{background:var(--gold);transform:scaleX(0);transform-origin:left;transition:transform 2.4s ease}
+ol.in::after{transform:none}
+li{text-align:center;position:relative;z-index:1}
+li::before{content:"";display:block;width:21px;height:21px;border-radius:50%;background:var(--frond);border:4px solid #fff;margin:0 auto .6rem}
+.band{background:var(--mist);max-width:none}
+.split{max-width:62rem;margin:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(17rem,1fr));gap:3rem;align-items:center}
+.trap{width:100%;max-width:20rem;margin:auto;display:block;cursor:pointer}
+.beetle{transform:translate(20px,60px)}
+.go .beetle{animation:fly 3.6s cubic-bezier(.45,0,.4,1) forwards}
+@keyframes fly{0%{transform:translate(0,40px)}25%{transform:translate(50px,95px) rotate(8deg)}50%{transform:translate(125px,110px)}58%{transform:translate(118px,125px) rotate(60deg)}100%{transform:translate(142px,292px) rotate(180deg)}}
+.scent{fill:none;stroke:var(--gold);stroke-width:2;animation:scent 2.4s ease-out infinite;transform-origin:150px 110px}
+.scent+.scent{animation-delay:1.2s}
+@keyframes scent{from{transform:scale(.3);opacity:1}to{transform:scale(2.4);opacity:0}}
+.btn{display:inline-block;background:var(--leaf);color:#fff;border:0;border-radius:99px;padding:.7rem 1.6rem;text-decoration:none;cursor:pointer;transition:transform .35s cubic-bezier(.3,1.6,.5,1),background .3s}
+.btn:hover{transform:translateY(-3px);background:var(--frond)}
+.btn:active{transform:scale(.95)}
+footer{background:var(--leaf);color:#fff;text-align:center;padding:4rem 5vw calc(4rem + env(safe-area-inset-bottom,0px))}
+footer p{margin:0 auto 1.5rem}
+footer .btn{background:#fff;color:var(--leaf);margin:.3rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.js .rise{opacity:1;transform:none}ol::after{transform:none}}
+</style>
+</head>
+<body>
+<nav>
+  <a href="/">KeraSree Mission</a>
+  <button id="lang" type="button">മലയാളം</button>
+</nav>
+
+<header>
+  <img src="/img/palm.jpg" alt="">
+  <div><h1><span class="en">Visit the farm</span><span class="ml">കേരശ്രീ</span></h1></div>
+  <canvas id="silk" aria-hidden="true"></canvas>
+</header>
+
+<section><div class="rise">
+<p class="en">The Kerasree Mission is a practical initiative designed to enhance the productivity of coconut farmers in Kerala; it incorporates actionable measures and facilitates the organization of both essential agricultural inputs and the workforce required by the farmers. This scheme can help farmers from the seed stage all the way to the market.</p>
+<p class="ml" lang="ml">കേരളത്തിലെ കേരകർഷകരുടെ ഉത്പാദനം മെച്ചപ്പെടുത്താനുള്ള  പ്രയോഗിക  പ്രവർത്തങ്ങൾ  ഉൾപെടുത്തിയും,   കർഷകാർക്കാവശ്യമായ      വസ്തുക്കളും  തൊഴിലാളികളെ സംഘടിപ്പിക്കുകയും ചെയുന്ന  പ്രയോഗിക പദ്ധതി ആണ് കേരശ്രീ മിഷൻ പദ്ധതി,വിത്തു മുതൽ വിപണിവരെ കർഷകരെ സഹായിക്കാൻ ഈ പദ്ധതി കൊണ്ട് സാധിക്കും.</p>
+</div></section>
+
+<section class="band"><div class="split rise">
+<div>
+<p class="en">The kompozhilli beetle is a destructive pest and is a major threat to coconut cultivation. Their attacks reduce the yield and quality of coconuts adversely affecting the economic loss to the coconut growers.</p>
+<p class="ml" lang="ml">കൊമ്പഞ്ചെല്ലി വണ്ട് ഒരു വിനാശകാരിയായ കീടമാണ്, തെങ്ങ് കൃഷിക്ക് ഒരു പ്രധാന ഭീഷണിയാണ്. ഇവയുടെ ആക്രമണം നാളികേര വിളവും ഗുണനിലവാരവും കുറയ്ക്കുന്നതിനും, നാളികേര കർഷകർക്ക് സാമ്പത്തിക നഷ്ടത്തിനും കാരണമാകും.</p>
+</div>
+<img src="/img/bunch.jpg" alt="" style="width:100%;border-radius:12rem 12rem 1rem 1rem">
+</div></section>
+
+<section><div class="split rise">
+<svg class="trap" id="trap" viewBox="0 0 300 370" role="img" aria-label="A beetle flies to the lure, hits the vane and drops into the trap. Tap to replay.">
+      <circle class="scent" cx="150" cy="110" r="30"/><circle class="scent" cx="150" cy="110" r="30"/>
+      <path d="M150 10V40" stroke="#163020" stroke-width="4"/>
+      <path d="M95 40H205V180H95Z" fill="#3f8f3a" opacity=".3"/>
+      <path d="M150 40V180" stroke="#0f4d2a" stroke-width="8"/>
+      <rect x="138" y="96" width="24" height="30" rx="6" fill="#d9a62b"/>
+      <path d="M80 180H220L172 225H128Z" fill="#0f4d2a"/>
+      <path d="M100 225H200L188 355H112Z" fill="#3f8f3a" opacity=".35" stroke="#0f4d2a" stroke-width="3"/>
+      <g class="beetle">
+        <ellipse rx="17" ry="12" fill="#3b2313"/><circle cx="17" r="7" fill="#24150b"/>
+        <path d="M22-3q12-3 9-15" fill="none" stroke="#24150b" stroke-width="4" stroke-linecap="round"/>
+        <path d="M-8 10l-6 9M3 12v10M12 9l7 8" stroke="#24150b" stroke-width="3"/>
+      </g>
+    </svg>
+<div>
+<p class="en">The pheromone is used for a longer time when it is inducted in the wax at the appropriate time and remains inactive at night.</p>
+<p class="ml" lang="ml">അനുയോജ്യമായ സമയത്ത് കൂടുതൽ നേരം വാക്സ് ഇൻഫ്യൂസ് ചെയ്ത ഫെറോമോൺ ഉപയോഗിക്കുകയും രാത്രിയിൽ നിഷ്ക്രിയമായിരിക്കുകയും ചെയ്യുന്നു.</p>
+<p class="en">The horned beetle is attracted to the pheromone and runs into the walls designed to catch the beetle directly. The design of the trap can even hold and maintain flies until death.</p>
+<p class="ml" lang="ml">കൊമ്പൻചേല്ലി വണ്ട് ഫെറോമോണിലേക്ക് ആകർഷിക്കപ്പെടുകയും വണ്ടുകളെ നേരിട്ട് കെണിയിലേക്ക് പിടിക്കാൻ രൂപകൽപ്പന ചെയ്ത ചുവരുകളിൽ ഇടിക്കുകയും ചെയ്യും. കെണി രൂപകൽപ്പനയ്ക്ക് മരണം വരെ ഈച്ചകളെ പിടിച്ചുനിർത്താനും നിലനിർത്താനും കഴിയും.</p>
+<p class="en">Plastic jars with UV coating and 5-year shelf life.</p>
+<p class="ml" lang="ml">യുവി കോട്ടിംഗ് ഉള്ള പ്ലാസ്റ്റിക് കെണികൾ & 5 വർഷം വരെ ഷെൽഫ് ലൈഫ് ഉണ്ട്.</p>
+<p class="en">Our pheromone lures attract the insects that are targeting our pheromone traps, ensuring they are caught. Each trap is designed for the use of a specific range of pheromone lures.</p>
+<p class="ml" lang="ml">ഞങ്ങളുടെ ഫെറോമോൺ ലുറുകൾ ലക്ഷ്യമിടുന്ന പ്രാണികളെ ആകർഷിക്കുമ്പോൾ, ഞങ്ങളുടെ ഫെറോമോൺ ട്രാപ്പുകൾ അവ പിടിക്കപ്പെടുന്നുവെന്ന് ഉറപ്പാക്കുന്നു. ഓരോ കെണിയും ഒരു പ്രത്യേക ശ്രേണിയിലുള്ള ഫെറോമോൺ ലുറുകളുടെ ഉപയോഗത്തിനായി രൂപകൽപ്പന ചെയ്‌തിരിക്കുന്നു.</p>
+</div>
+</div></section>
+
+<script>
+const root=document.documentElement, langBtn=document.getElementById('lang');
+function setLang(l){root.dataset.lang=root.lang=l;langBtn.textContent=l==='en'?'മലയാളം':'English';try{localStorage.setItem('lang',l)}catch(e){}}
+let saved='en';try{saved=localStorage.getItem('lang')||'en'}catch(e){}
+setLang(saved);
+langBtn.onclick=()=>setLang(root.dataset.lang==='en'?'ml':'en');
+
+root.classList.add('js');
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
+document.querySelectorAll('.rise').forEach(el=>io.observe(el));
+
+const trap=document.getElementById('trap');
+function play(){trap.classList.remove('go');trap.getBoundingClientRect();trap.classList.add('go')}
+new IntersectionObserver((es,o)=>{if(es[0].isIntersecting){play();o.disconnect()}},{threshold:.6}).observe(trap);
+trap.onclick=play;
+
+// Flowing silk folds under the hero; they swell where you touch
+const c=document.getElementById('silk'),x=c.getContext('2d');
+const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let px=.5,tx=.5;
+addEventListener('pointermove',e=>tx=e.clientX/innerWidth,{passive:true});
+function draw(t){
+  const w=c.width=c.clientWidth,h=c.height=c.clientHeight;
+  px+=(tx-px)*.04;
+  [['#d9a62b',.35,1],['#3f8f3a',.5,2],['#fff',.72,3]].forEach(([col,base,n])=>{
+    x.fillStyle=col;x.beginPath();x.moveTo(0,h);
+    for(let i=0;i<=w+8;i+=8){
+      const u=i/w,swell=1+Math.exp(-((u-px)**2)*30);
+      x.lineTo(i,h*base+Math.sin(u*6+t/1400+n*1.7)*h*.11*swell);
+    }
+    x.lineTo(w,h);x.fill();
+  });
+  if(!still)requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
