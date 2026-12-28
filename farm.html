@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="ml" data-lang="ml">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -169,9 +169,8 @@ img.tilt{border-radius:60% 40% 55% 45%/55% 50% 50% 45%!important;box-shadow:0 30
 
 <script>
 const root=document.documentElement, langBtn=document.getElementById('lang');
-function setLang(l){root.dataset.lang=root.lang=l;langBtn.textContent=l==='en'?'മലയാളം':'English';try{localStorage.setItem('lang',l)}catch(e){}}
-let saved='en';try{saved=localStorage.getItem('lang')||'en'}catch(e){}
-setLang(saved);
+function setLang(l){root.dataset.lang=root.lang=l;langBtn.textContent=l==='en'?'മലയാളം':'English';}
+setLang('ml');
 langBtn.onclick=()=>setLang(root.dataset.lang==='en'?'ml':'en');
 
 root.classList.add('js');
