@@ -36,9 +36,10 @@ for(const [n,c] of items){const has=e=>fs.existsSync(n+e);for(const e of ['.jpg'
 if(has('.mp4'))cards+='<figure><video controls playsinline preload="none"'+(has('.jpg')?' poster="gallery/'+n+'.jpg"':'')+' src="gallery/'+n+'.mp4"></video><figcaption>'+c+'</figcaption></figure>';
 else if(has('.jpg'))cards+='<figure><a href="gallery/'+n+'.jpg" target="_blank"><img src="gallery/'+n+'.jpg" alt="'+c+'" loading="lazy"></a><figcaption>'+c+'</figcaption></figure>';}
 if(cards){const p='public/about.html';let a=fs.readFileSync(p,'utf8');
-const css='<style>.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem;padding-bottom:3rem}.media figure{margin:0;border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--soft)}.media video,.media img{display:block;width:100%;aspect-ratio:4/5;background:#000}.media video{object-fit:contain}.media img{object-fit:cover}.media figcaption{padding:.6rem .9rem;font-size:.9rem}</style>';
-const js='<script>document.addEventListener("play",e=>{for(const v of document.querySelectorAll("video"))if(v!==e.target)v.pause()},true)<\/script>'.replace('<\\/','</');
-a=a.replace('</main>',()=>css+'<h2 style="margin:0 0 1rem">Gallery</h2><div class="media">'+cards+'</div></main>').replace('</body>',()=>js+'</body>');
+for(const f of ['gallery.css','gallery.js'])fs.copyFileSync(f,'public/'+f);
+const reel='<section class="reel" aria-label="Gallery"><div class="reel-pin"><h2 style="margin:0">Gallery</h2><div class="reel-track">'+cards+'</div><div class="reel-nav"><button data-go="-1" aria-label="Previous">←</button><div class="reel-bar"><i></i></div><button data-go="1" aria-label="Next">→</button></div></div></section><dialog class="zoom"><img alt=""><p><button aria-label="Close">✕</button></p></dialog>';
+const js='<script>document.addEventListener("play",e=>{for(const v of document.querySelectorAll("video"))if(v!==e.target)v.pause()},true)</'+'script><script src="gallery.js"></'+'script>';
+a=a.replace('</head>',()=>'<link rel="stylesheet" href="gallery.css"></head>').replace('</main>',()=>reel+'</main>').replace('</body>',()=>js+'</body>');
 fs.writeFileSync(p,a);}}
 
 // Story section on the home page
