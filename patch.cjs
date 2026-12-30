@@ -17,3 +17,14 @@ const ml=['കേരളത്തിലെ കേരകർഷകരുടെ ഉ�
 const box=(h,t,l)=>'<div class="box" lang="'+l+'"><h2>'+h+'</h2>'+t.map(x=>'<p>'+x+'</p>').join('')+'</div>';
 const head=s.slice(0,s.indexOf('</head>')).replace('<title>KeraSree Mission</title>','<title>About | KeraSree Mission</title>');
 fs.writeFileSync('public/about.html',head+'<style>.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.5rem;padding-bottom:3rem}.box{border:1px solid var(--line);background:var(--soft);border-radius:1rem;padding:1.5rem;font-size:.95rem}.box h2{font-size:1.5rem;margin-bottom:.8rem}.box p+p{margin-top:.8rem}</style></head><body><nav class="w"><a class="brand" href="index.html"><img src="img/logo-small.png" alt="">KeraSree Mission</a><a href="index.html">← Back to home</a></nav><main class="w"><h1 style="font-size:2.4rem;margin:1rem 0 1.5rem">About us</h1><div class="boxes">'+box('About the mission',en,'en')+box('ഞങ്ങളെക്കുറിച്ച്',ml,'ml')+'</div></main></body></html>');}
+
+// Payment and checkout (fx.js), keeping the new product photos
+{let s=fs.readFileSync('public/fx.js','utf8');
+for(const [n,f] of [['Stem Feed','stem-feed'],['Rizo','rizo'],['End Musca Tape','end-musca'],['Fly Trap Kit','fly-trap']]){
+const re=new RegExp('("name": "'+n+'",[\\s\\S]*?"photo": ")[^"]*(")');
+if(!re.test(s))throw new Error('patch failed photo '+n);s=s.replace(re,(m,a,b)=>a+'img/'+f+'.jpg'+b);}
+fs.writeFileSync('public/fx.js',s);
+const p='public/index.html';let h=fs.readFileSync(p,'utf8');
+if(!h.includes('</body>'))throw new Error('patch failed script');
+h=h.replace('</body>',()=>'<script type="module" src="/fx.js"></script><style>img.ph{position:static!important;height:auto!important;object-fit:contain!important;padding:13%!important;background:#fff!important}</style></body>');
+fs.writeFileSync(p,h);}
