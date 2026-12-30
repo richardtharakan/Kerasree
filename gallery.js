@@ -2,22 +2,22 @@ const reel=document.querySelector('.reel');
 if(reel){
 const track=reel.querySelector('.reel-track'),cards=[...track.children],bar=reel.querySelector('.reel-bar i');
 const still=matchMedia('(prefers-reduced-motion: reduce)');
-let step=0,max=0,x=0,raf=0;
+let step=0,max=0,dist=0,x=0,raf=0;
 const target=()=>Math.min(max,Math.max(0,-reel.getBoundingClientRect().top));
 function frame(){
-  const u=target()/(step||1),n=Math.floor(u),f=u-n,t=(n+f*f*(3-2*f))*step;x+=(t-x)*.14;if(Math.abs(t-x)<.5)x=t;
-  track.style.transform=`translate3d(${-x}px,0,0)`;
-  cards.forEach((c,i)=>c.style.setProperty('--d',Math.min(1,Math.abs(i*step-x)/step)));
-  bar.style.transform=`scaleX(${max?x/max:1})`;
+  const u=target()/(step||1),n=Math.floor(u),f=u-n,t=(n+f*f*(3-2*f))*step,p=()=>max?x/max:0;x+=(t-x)*.14;if(Math.abs(t-x)<.5)x=t;
+  track.style.transform=`translate3d(${-p()*dist}px,0,0)`;
+  cards.forEach((c,i)=>c.style.setProperty('--d',Math.min(1,Math.abs(i-p()*(cards.length-1)))));
+  bar.style.transform=`scaleX(${p()})`;
   raf=x===t?0:requestAnimationFrame(frame);
   const now=Math.round(x/step);cards.forEach((c,i)=>{const v=c.querySelector('video');if(v&&i!==now&&!v.paused)v.pause()});
 }
 const kick=()=>{if(!still.matches&&!raf)raf=requestAnimationFrame(frame)};
 function size(){
-  reel.style.setProperty('--vw',reel.clientWidth+'px');
   if(still.matches){reel.style.height='';track.style.transform='';return}
   step=cards.length>1?cards[1].offsetLeft-cards[0].offsetLeft:1;
   max=step*(cards.length-1);
+  dist=Math.max(0,track.scrollWidth-reel.clientWidth);
   reel.style.height=reel.querySelector('.reel-pin').offsetHeight+max+'px';
   kick();
 }
