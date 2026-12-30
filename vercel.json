@@ -1,1 +1,1 @@
-{ "buildCommand": "", "outputDirectory": "public", "rewrites": [{ "source": "/admin", "destination": "/api/admin" }] }
+{ "buildCommand": "sh build.sh", "outputDirectory": "public", "rewrites": [{ "source": "/admin", "destination": "/api/admin" }] }
