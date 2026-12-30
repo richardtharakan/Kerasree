@@ -14,7 +14,7 @@ s=s.replace(a,()=>a+'<p>We help coconut farmers from seed to market. <a href="ab
 fs.writeFileSync(p,s);
 const en=['KeraSree Mission is a practical initiative to improve the productivity of Kerala’s coconut farmers. By arranging the inputs and workers they need, it supports them from seed to market.','The rhinoceros beetle is a major threat to coconut palms. It reduces both yield and quality, causing financial losses for farmers.','Our wax-infused pheromone lures attract the beetles over a long period. The beetles strike the walls of the trap, fall in and stay caught until they die. The UV-coated plastic traps have a shelf life of up to 5 years.'];
 const ml=['കേരളത്തിലെ കേരകർഷകരുടെ ഉത്പാദനം മെച്ചപ്പെടുത്താനുള്ള ഒരു പ്രായോഗിക പദ്ധതിയാണ് കേരശ്രീ മിഷൻ. കർഷകർക്കാവശ്യമായ വസ്തുക്കളും തൊഴിലാളികളെയും ഒരുക്കി, വിത്തു മുതൽ വിപണി വരെ ഈ പദ്ധതി കർഷകരെ സഹായിക്കുന്നു.','തെങ്ങുകൃഷിക്ക് വലിയ ഭീഷണിയായ കീടമാണ് കൊമ്പൻചെല്ലി. ഇതിന്റെ ആക്രമണം വിളവും ഗുണനിലവാരവും കുറയ്ക്കുകയും കർഷകർക്ക് സാമ്പത്തിക നഷ്ടമുണ്ടാക്കുകയും ചെയ്യുന്നു.','വാക്സിൽ ചേർത്ത ഞങ്ങളുടെ ഫെറോമോൺ ലൂറുകൾ ഏറെക്കാലം വണ്ടുകളെ ആകർഷിക്കുന്നു. വണ്ടുകൾ കെണിയുടെ ചുവരുകളിൽ തട്ടി ഉള്ളിൽ വീഴുകയും ചാകുന്നതുവരെ കുടുങ്ങിക്കിടക്കുകയും ചെയ്യുന്നു. UV കോട്ടിംഗുള്ള പ്ലാസ്റ്റിക് കെണികൾക്ക് 5 വർഷം വരെ ഷെൽഫ് ലൈഫ് ഉണ്ട്.'];
-const box=(h,t,l)=>'<div class="box" lang="'+l+'"><h2>'+h+'</h2>'+t.map(x=>'<p>'+x+'</p>').join('')+'</div>';
+const box=(h,t,l)=>'<div class="box" lang="'+l+'">'+t.map(x=>'<p>'+x+'</p>').join('')+'</div>';
 const head=s.slice(0,s.indexOf('</head>')).replace('<title>KeraSree Mission</title>','<title>About | KeraSree Mission</title>');
 fs.writeFileSync('public/about.html',head+'<style>.boxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(18rem,1fr));gap:1.5rem;padding-bottom:3rem}.box{border:1px solid var(--line);background:var(--soft);border-radius:1rem;padding:1.5rem;font-size:.95rem}.box h2{font-size:1.5rem;margin-bottom:.8rem}.box p+p{margin-top:.8rem}</style></head><body><nav class="w"><a class="brand" href="index.html"><img src="img/logo-small.png" alt="">KeraSree Mission</a><a href="index.html">← Back to home</a></nav><main class="w"><h1 style="font-size:2.4rem;margin:1rem 0 1.5rem">About us</h1><div class="boxes">'+box('About the mission',en,'en')+box('ഞങ്ങളെക്കുറിച്ച്',ml,'ml')+'</div></main></body></html>');}
 
@@ -28,3 +28,15 @@ const p='public/index.html';let h=fs.readFileSync(p,'utf8');
 if(!h.includes('</body>'))throw new Error('patch failed script');
 h=h.replace('</body>',()=>'<script type="module" src="/fx.js"></script><style>img.ph{position:static!important;height:auto!important;object-fit:contain!important;padding:13%!important;background:#fff!important}</style></body>');
 fs.writeFileSync(p,h);}
+
+// Gallery on the About page (shows whichever files have been uploaded)
+{const items=[['g1-beetle-catch','Rhinoceros beetles caught in a trap'],['g2-assembly','Putting the trap together'],['g3-catch','A full trap'],['g4-field-trap','Trap hanging in the field'],['g5-on-the-farm','Red palm weevil trap on the farm'],['g6-rhino-guide','Guide: rhinoceros beetle trap'],['g7-weevil-guide','Guide: red palm weevil trap']];
+fs.mkdirSync('public/gallery',{recursive:true});let cards='';
+for(const [n,c] of items){const has=e=>fs.existsSync(n+e);for(const e of ['.jpg','.mp4'])if(has(e))fs.copyFileSync(n+e,'public/gallery/'+n+e);
+if(has('.mp4'))cards+='<figure><video controls playsinline preload="none"'+(has('.jpg')?' poster="gallery/'+n+'.jpg"':'')+' src="gallery/'+n+'.mp4"></video><figcaption>'+c+'</figcaption></figure>';
+else if(has('.jpg'))cards+='<figure><a href="gallery/'+n+'.jpg" target="_blank"><img src="gallery/'+n+'.jpg" alt="'+c+'" loading="lazy"></a><figcaption>'+c+'</figcaption></figure>';}
+if(cards){const p='public/about.html';let a=fs.readFileSync(p,'utf8');
+const css='<style>.media{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:1rem;padding-bottom:3rem}.media figure{margin:0;border:1px solid var(--line);border-radius:1rem;overflow:hidden;background:var(--soft)}.media video,.media img{display:block;width:100%;aspect-ratio:4/5;background:#000}.media video{object-fit:contain}.media img{object-fit:cover}.media figcaption{padding:.6rem .9rem;font-size:.9rem}</style>';
+const js='<script>document.addEventListener("play",e=>{for(const v of document.querySelectorAll("video"))if(v!==e.target)v.pause()},true)<\/script>'.replace('<\\/','</');
+a=a.replace('</main>',()=>css+'<h2 style="margin:0 0 1rem">Gallery</h2><div class="media">'+cards+'</div></main>').replace('</body>',()=>js+'</body>');
+fs.writeFileSync(p,a);}}
